@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gt/devinprogresswidget.dart';
 import 'package:gt/login.dart';
+import 'package:gt/studentrequestwidget.dart';
 
 /// ---------------------------------------------------------------------------
 /// APP ENTRY (ADMIN HOME)
@@ -36,17 +37,25 @@ class _HomePage extends StatefulWidget {
 
 class _HomePageState extends State<_HomePage> {
   final _NavOverlayState _navState = _NavOverlayState();
-  final GlobalKey<_TopNavBarState> _topNavKey =
-      GlobalKey<_TopNavBarState>();
+  final GlobalKey<_TopNavBarState> _topNavKey = GlobalKey<_TopNavBarState>();
 
   String _route = 'admin_request';
 
   final Map<String, Widget> _routes = {
-    'admin_request': const DevInProgressWidget(),
-    'student': const DevInProgressWidget(),
-    'session': const DevInProgressWidget(),
-    'notifications': const DevInProgressWidget(),
-  };
+  'admin_request': const StudentRequestsWidget(), // 🔥 CONNECTED
+  'student': const DevInProgressWidget(),
+  'session': const DevInProgressWidget(),
+  'notifications': const DevInProgressWidget(),
+};
+
+  @override
+  void initState() {
+    super.initState();
+
+    _navState.bind(() {
+      if (mounted) setState(() {});
+    });
+  }
 
   void _navigate(String route) {
     if (!_routes.containsKey(route)) return;
@@ -188,8 +197,7 @@ class _TopNavBarState extends State<_TopNavBar> {
       return;
     }
 
-    final box =
-        _tabKeys[index].currentContext!.findRenderObject() as RenderBox;
+    final box = _tabKeys[index].currentContext!.findRenderObject() as RenderBox;
     final offset = box.localToGlobal(Offset.zero);
 
     widget.overlay.open(offset.dx, box.size.width, _tabs[index].subs);
@@ -198,10 +206,6 @@ class _TopNavBarState extends State<_TopNavBar> {
 
   @override
   Widget build(BuildContext context) {
-    widget.overlay.bind(() {
-      if (mounted) setState(() {});
-    });
-
     return Container(
       height: 56,
       color: Colors.black,
